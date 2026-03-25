@@ -1,57 +1,56 @@
-import java.util.*;
-
 public class assignment {
 
-    static class Client {
-        String name;
-        int risk;
-        int balance;
+    static void merge(int[] arr, int l, int m, int r) {
+        int[] temp = new int[r - l + 1];
+        int i = l, j = m + 1, k = 0;
 
-        Client(String n, int r, int b) {
-            name = n;
-            risk = r;
-            balance = b;
+        while (i <= m && j <= r)
+            temp[k++] = (arr[i] <= arr[j]) ? arr[i++] : arr[j++];
+
+        while (i <= m) temp[k++] = arr[i++];
+        while (j <= r) temp[k++] = arr[j++];
+
+        System.arraycopy(temp, 0, arr, l, temp.length);
+    }
+
+    static void mergeSort(int[] arr, int l, int r) {
+        if (l < r) {
+            int m = (l + r) / 2;
+            mergeSort(arr, l, m);
+            mergeSort(arr, m + 1, r);
+            merge(arr, l, m, r);
         }
     }
 
-    static void bubbleSort(Client[] arr) {
-        int n = arr.length;
-        for (int i = 0; i < n - 1; i++)
-            for (int j = 0; j < n - i - 1; j++)
-                if (arr[j].risk > arr[j + 1].risk) {
-                    Client temp = arr[j];
-                    arr[j] = arr[j + 1];
-                    arr[j + 1] = temp;
-                }
+    static int partition(int[] arr, int low, int high) {
+        int pivot = arr[high], i = low - 1;
+        for (int j = low; j < high; j++) {
+            if (arr[j] > pivot) {
+                i++;
+                int t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+            }
+        }
+        int t = arr[i + 1]; arr[i + 1] = arr[high]; arr[high] = t;
+        return i + 1;
     }
 
-    static void insertionSort(Client[] arr) {
-        for (int i = 1; i < arr.length; i++) {
-            Client key = arr[i];
-            int j = i - 1;
-
-            while (j >= 0 && (arr[j].risk < key.risk ||
-                    (arr[j].risk == key.risk && arr[j].balance < key.balance))) {
-                arr[j + 1] = arr[j];
-                j--;
-            }
-            arr[j + 1] = key;
+    static void quickSort(int[] arr, int low, int high) {
+        if (low < high) {
+            int pi = partition(arr, low, high);
+            quickSort(arr, low, pi - 1);
+            quickSort(arr, pi + 1, high);
         }
     }
 
     public static void main(String[] args) {
-        Client[] arr = {
-                new Client("C", 80, 1000),
-                new Client("A", 20, 2000),
-                new Client("B", 50, 1500)
-        };
+        int[] arr = {500, 100, 300};
 
-        bubbleSort(arr);
+        mergeSort(arr, 0, arr.length - 1);
 
-        insertionSort(arr);
+        quickSort(arr, 0, arr.length - 1);
 
-        System.out.println("Top Risks:");
-        for (int i = 0; i < Math.min(10, arr.length); i++)
-            System.out.println(arr[i].name + " " + arr[i].risk);
+        int sum = 0;
+        for (int x : arr) sum += x;
+        System.out.println(sum);
     }
 }
